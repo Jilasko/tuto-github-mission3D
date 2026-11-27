@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GitHub Mission 3-D</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout : colonne de lecture unique + sommaire collant ; chaque étape = une case à cocher */
+:root {
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --fg: #17223b;
+  --muted: #5a6680;
+  --line: #dbe2ee;
+  --accent: #2c5aa0;      /* bleu GSB */
+  --accent-soft: #e4ecf8;
+  --ok: #1d7a4a;
+  --ok-soft: #e2f3ea;
+  --warn: #9a5b00;
+  --warn-soft: #fdf1dc;
+  --ui-bg: #eef1f6;
+  --ui-fg: #24292f;
+  --green-btn: #1f883d;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1522; --surface: #172033; --fg: #e6ecf7; --muted: #9aa7c0; --line: #2a3650;
+    --accent: #7fa8ea; --accent-soft: #1d2b47; --ok: #5fcf93; --ok-soft: #15301f;
+    --warn: #f0b35a; --warn-soft: #33270f; --ui-bg: #222c40; --ui-fg: #e6ecf7; --green-btn: #2ea043;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1522; --surface: #172033; --fg: #e6ecf7; --muted: #9aa7c0; --line: #2a3650;
+  --accent: #7fa8ea; --accent-soft: #1d2b47; --ok: #5fcf93; --ok-soft: #15301f;
+  --warn: #f0b35a; --warn-soft: #33270f; --ui-bg: #222c40; --ui-fg: #e6ecf7; --green-btn: #2ea043;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; padding-block: 40px 80px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0,1fr); gap: 24px; padding-block: 24px 60px; } nav.toc { position: static !important; } }
+
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+nav.toc .label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+nav.toc a { color: var(--fg); text-decoration: none; padding: 6px 10px; border-radius: 6px; display: flex; justify-content: space-between; gap: 8px; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent-soft); outline: none; }
+nav.toc .count { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+.progress { margin-top: 14px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.progress > div { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.progress-label { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+main { min-width: 0; display: flex; flex-direction: column; gap: 56px; }
+header.intro h1 { font-family: var(--font-display); font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 0 0 12px; text-wrap: balance; }
+header.intro p { max-width: 62ch; color: var(--muted); margin: 0; }
+.eyebrow { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 10px; }
+
+h2 { font-family: var(--font-display); font-size: 26px; margin: 0 0 6px; text-wrap: balance; }
+section > .lead { color: var(--muted); margin: 0 0 20px; max-width: 62ch; }
+h3 { font-size: 17px; margin: 0; }
+
+.team { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 24px; }
+@media (max-width: 640px) { .team { grid-template-columns: minmax(0,1fr); } }
+.member { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.member .who { font-weight: 600; }
+.member .gh { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
+.member .task { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+ol.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+ol.steps > li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; grid-template-columns: 26px minmax(0,1fr); gap: 12px; align-items: start; }
+ol.steps > li.done { background: var(--ok-soft); border-color: transparent; }
+ol.steps input[type=checkbox] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ok); cursor: pointer; }
+ol.steps label { cursor: pointer; }
+.step-body p { margin: 4px 0 0; }
+.step-body ul { margin: 6px 0 0; padding-left: 20px; }
+
+.ui { display: inline-block; font-family: var(--font-body); font-size: 13px; font-weight: 600; background: var(--ui-bg); color: var(--ui-fg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 8px; white-space: nowrap; }
+.ui.green { background: var(--green-btn); color: #fff; border-color: transparent; }
+code { font-family: var(--font-mono); font-size: 13px; background: var(--ui-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+
+.copyrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.copyrow code { padding: 6px 10px; font-size: 13px; }
+button.copy { font: 600 13px var(--font-body); background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+:root[data-theme="dark"] button.copy { color: #0f1522; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.copy { color: #0f1522; } }
+button.copy:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.note { border-radius: 10px; padding: 12px 16px; font-size: 15px; margin-top: 14px; }
+.note.tip { background: var(--accent-soft); }
+.note.warn { background: var(--warn-soft); }
+.note strong { color: var(--fg); }
+
+.flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 20px; font-size: 14px; }
+.flow .arrow { color: var(--muted); }
+.flow .box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.flow .box b { display: block; font-family: var(--font-display); }
+.flow .box span { color: var(--muted); font-size: 13px; }
+
+.glossary { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 8px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; }
+.glossary dt { font-weight: 600; font-family: var(--font-mono); font-size: 14px; }
+.glossary dd { margin: 0; color: var(--muted); }
+@media (max-width: 520px) { .glossary { grid-template-columns: minmax(0,1fr); } .glossary dd { margin-bottom: 8px; } }
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-top: 14px; }
+summary { cursor: pointer; font-weight: 600; }
+pre { background: var(--ui-bg); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; margin: 10px 0 0; }
+.rules { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+@media (max-width: 640px) { .rules { grid-template-columns: minmax(0,1fr); } }
+.rule { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.rule p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+a { color: var(--accent); }
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 20px; }
+button.reset { font: 500 13px var(--font-body); background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; padding: 4px 10px; cursor: pointer; margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .progress > div { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Sommaire">
+    <div class="label">Sommaire</div>
+    <a href="#compte">0. Ton compte <span class="count" data-count="compte"></span></a>
+    <a href="#projet">1. Trouver le projet <span class="count" data-count="projet"></span></a>
+    <a href="#kanban">2. Utiliser le Kanban <span class="count" data-count="kanban"></span></a>
+    <a href="#maquette">3. Déposer ta maquette <span class="count" data-count="maquette"></span></a>
+    <a href="#code">4. Partager du code <span class="count" data-count="code"></span></a>
+    <a href="#regles">5. Les règles d'or</a>
+    <a href="#mots">Petit lexique</a>
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+    <div class="progress-label" id="barLabel">0 étape faite</div>
+  </nav>
+
+  <main>
+    <header class="intro">
+      <div class="eyebrow">BTS SIO · Projet Appli-CR · Mission 3 version D</div>
+      <h1>GitHub pour l'équipe Mission 3-D</h1>
+      <p>Ce guide part de zéro. Suis les étapes dans l'ordre et coche chaque case quand c'est fait : tes coches restent enregistrées dans ton navigateur. Les boutons de GitHub sont en anglais, ils sont écrits ici comme tu les verras à l'écran, par exemple <span class="ui">Sign in</span>.</p>
+      <div class="team">
+        <div class="member"><div class="who">Youcef</div><div class="gh">Youcef784</div><div class="task">Scénario nominal : ajouter un rapport</div></div>
+        <div class="member"><div class="who">Wassim</div><div class="gh">wassimbenbel-a11y</div><div class="task">Scénarios alternatifs 4.1 et 5.1.5.1</div></div>
+        <div class="member"><div class="who">Jilali</div><div class="gh">Jilasko</div><div class="task">Extensions 5.1 à 5.2.3 · propriétaire du projet</div></div>
+      </div>
+    </header>
+
+    <section id="compte">
+      <h2>0. Ton compte GitHub</h2>
+      <p class="lead">Tu as déjà un compte, puisque Jilali t'a ajouté avec ton pseudo. Il faut juste être connecté avec le bon.</p>
+      <ol class="steps">
+        <li><input type="checkbox" id="s-compte-1"><label for="s-compte-1" class="step-body"><h3>Va sur github.com et connecte-toi</h3><p>En haut à droite : <span class="ui">Sign in</span>. Utilise le compte dont le pseudo est écrit dans ta carte ci-dessus.</p></label></li>
+        <li><input type="checkbox" id="s-compte-2"><label for="s-compte-2" class="step-body"><h3>Vérifie que c'est le bon compte</h3><p>Clique sur ta photo ronde en haut à droite : ton pseudo s'affiche en haut du menu. Si ce n'est pas le bon, clique sur <span class="ui">Sign out</span> et recommence.</p></label></li>
+      </ol>
+    </section>
+
+    <section id="projet">
+      <h2>1. Retrouver le projet</h2>
+      <p class="lead">Le projet est privé : seuls vous trois pouvez le voir. Le plus simple pour le retrouver, c'est le lien direct.</p>
+      <ol class="steps">
+        <li><input type="checkbox" id="s-projet-1"><label for="s-projet-1" class="step-body"><h3>Ouvre le lien du projet</h3><p>Tu dois être connecté, sinon GitHub affiche une page « 404 » comme si le projet n'existait pas.</p></label>
+          <div style="grid-column:2" class="copyrow"><code id="projUrl">https://github.com/users/Jilasko/projects/4</code><button class="copy" data-copy="projUrl" type="button">Copier</button> <a href="https://github.com/users/Jilasko/projects/4" target="_blank" rel="noopener">Ouvrir</a></div>
+        </li>
+        <li><input type="checkbox" id="s-projet-2"><label for="s-projet-2" class="step-body"><h3>Mets-le en favori</h3><p>Sur ordinateur : <code>Ctrl + D</code> (Windows) ou <code>Cmd + D</code> (Mac). Le projet appartient au compte de Jilali, donc il n'apparaît pas forcément dans ton propre onglet « Projects ».</p></label></li>
+        <li><input type="checkbox" id="s-projet-3"><label for="s-projet-3" class="step-body"><h3>Repère le tableau</h3><p>Tu vois trois colonnes : <span class="ui">Todo</span> (à faire), <span class="ui">In Progress</span> (en cours), <span class="ui">Done</span> (terminé). Chaque carte est une tâche du sujet D.</p></label></li>
+      </ol>
+      <div class="note tip"><strong>Ça affiche 404 ?</strong> Soit tu n'es pas connecté, soit tu es connecté avec un autre compte. Refais l'étape 0.</div>
+    </section>
+
+    <section id="kanban">
+      <h2>2. Utiliser le Kanban</h2>
+      <p class="lead">Le Kanban sert à savoir qui fait quoi et où chacun en est. Tu le mets à jour à chaque fois que tu commences ou finis quelque chose.</p>
+      <ol class="steps">
+        <li><input type="checkbox" id="s-kanban-1"><label for="s-kanban-1" class="step-body"><h3>Trouve ta carte</h3><p>Ta photo de profil est affichée en haut à droite de chaque carte qui t'est assignée. Youcef : « Scénario nominal ». Wassim : « Scénario alternatif 4.1 » et « 5.1.5.1 ».</p></label></li>
+        <li><input type="checkbox" id="s-kanban-2"><label for="s-kanban-2" class="step-body"><h3>Déplace-la quand tu avances</h3><p>Clique sur la carte, garde le clic enfoncé et glisse-la dans une autre colonne. Quand tu commences : <span class="ui">In Progress</span>. Quand c'est fini et testé : <span class="ui">Done</span>.</p></label></li>
+        <li><input type="checkbox" id="s-kanban-3"><label for="s-kanban-3" class="step-body"><h3>Ouvre une carte pour voir le détail</h3><p>Un simple clic sur le titre ouvre un panneau à droite. Tu y vois la description et, sur le côté, <span class="ui">Assignees</span> (qui s'en occupe) et <span class="ui">Status</span> (la colonne).</p></label></li>
+        <li><input type="checkbox" id="s-kanban-4"><label for="s-kanban-4" class="step-body"><h3>Prends une carte libre</h3><p>Base de données, Tests et Documentation n'ont encore personne. Ouvre la carte, clique sur <span class="ui">Assignees</span> et choisis ton pseudo. Préviens les autres avant.</p></label></li>
+        <li><input type="checkbox" id="s-kanban-5"><label for="s-kanban-5" class="step-body"><h3>Ajoute une carte si besoin</h3><p>En bas d'une colonne : <span class="ui">+ Add item</span>, tape le titre, puis choisis <span class="ui">Create a draft</span> (raccourci <code>Ctrl + Entrée</code>, ou <code>Cmd + Entrée</code> sur Mac).</p></label></li>
+      </ol>
+      <div class="note warn"><strong>Attention :</strong> si GitHub ouvre une fenêtre « Create new issue in … », clique sur <span class="ui">Cancel</span>. Elle crée la tâche dans un autre dépôt. On veut un <em>draft</em> (brouillon), qui reste dans le projet.</div>
+    </section>
+
+    <section id="maquette">
+      <h2>3. Déposer ta maquette Figma</h2>
+      <p class="lead">Chacun met sa maquette dans <strong>sa</strong> carte du Kanban : une image pour la voir tout de suite, et le lien Figma pour l'ouvrir en grand.</p>
+      <div class="flow" aria-label="Résumé">
+        <div class="box"><b>Figma</b><span>exporter en PNG</span></div><span class="arrow">→</span>
+        <div class="box"><b>Figma</b><span>copier le lien</span></div><span class="arrow">→</span>
+        <div class="box"><b>Carte GitHub</b><span>coller les deux</span></div>
+      </div>
+      <ol class="steps">
+        <li><input type="checkbox" id="s-maq-1"><label for="s-maq-1" class="step-body"><h3>Exporte ton écran en image</h3>
+          <ul>
+            <li>Dans Figma, clique sur le <strong>nom du cadre</strong> (le petit texte au-dessus de ton écran) pour le sélectionner.</li>
+            <li>Dans le panneau de droite, descends jusqu'à <span class="ui">Exporter</span> et clique sur <span class="ui">+</span>.</li>
+            <li>Laisse <code>1x</code> et <code>PNG</code>, puis clique sur <span class="ui">Exporter …</span>. L'image arrive dans ton dossier Téléchargements.</li>
+            <li>Fais-le pour chaque écran.</li>
+          </ul></label></li>
+        <li><input type="checkbox" id="s-maq-2"><label for="s-maq-2" class="step-body"><h3>Copie le lien de ton fichier Figma</h3><p>En haut à droite : <span class="ui">Partager</span>. Dans « Qui a accès », choisis <em>Tous ceux qui ont le lien</em> en lecture, puis <span class="ui">Copier le lien</span>.</p></label></li>
+        <li><input type="checkbox" id="s-maq-3"><label for="s-maq-3" class="step-body"><h3>Ouvre ta carte sur GitHub</h3><p>Clique sur le titre de ta carte. Dans le panneau de droite, passe la souris sur la description et clique sur le petit crayon <span class="ui">Edit</span>.</p></label></li>
+        <li><input type="checkbox" id="s-maq-4"><label for="s-maq-4" class="step-body"><h3>Glisse tes images et colle ton lien</h3><p>Fais glisser les PNG depuis ton dossier Téléchargements dans la zone de texte. GitHub affiche « Uploading… », puis une ligne qui commence par <code>![image]</code> : c'est normal, c'est ton image. Colle ensuite le lien Figma sur une nouvelle ligne.</p></label></li>
+        <li><input type="checkbox" id="s-maq-5"><label for="s-maq-5" class="step-body"><h3>Enregistre</h3><p>Clique sur <span class="ui green">Save</span>. Ferme puis rouvre la carte : tes images doivent s'afficher.</p></label></li>
+      </ol>
+      <details><summary>Modèle de description à copier dans ta carte</summary>
+<pre id="tplMaq">## Maquette – [ton prénom]
+Partie du sujet : [ex. scénario nominal, ajouter un rapport]
+
+Lien Figma : [colle ton lien ici]
+
+### Écran 1 – [nom de l'écran]
+[glisse l'image ici]
+
+### Écran 2 – [nom de l'écran]
+[glisse l'image ici]</pre>
+        <div class="copyrow"><button class="copy" data-copy="tplMaq" type="button">Copier le modèle</button></div>
+      </details>
+    </section>
+
+    <section id="code">
+      <h2>4. Partager du code</h2>
+      <p class="lead">Le code ne va pas dans le Kanban, il va dans un <strong>dépôt</strong> (« repository »), une sorte de dossier en ligne qui garde l'historique de chaque modification. Il est déjà créé, privé, et vous êtes invités tous les deux.</p>
+
+      <div class="flow" aria-label="Le cycle de travail">
+        <div class="box"><b>Pull</b><span>je récupère le travail des autres</span></div><span class="arrow">→</span>
+        <div class="box"><b>Je code</b><span>sur mon ordinateur</span></div><span class="arrow">→</span>
+        <div class="box"><b>Commit</b><span>j'enregistre avec un message</span></div><span class="arrow">→</span>
+        <div class="box"><b>Push</b><span>j'envoie sur GitHub</span></div>
+      </div>
+
+      <div class="copyrow" style="margin-bottom:16px"><strong>Le dépôt :</strong> <code id="repoUrl">https://github.com/Jilasko/mission-3D</code><button class="copy" data-copy="repoUrl" type="button">Copier</button> <a href="https://github.com/Jilasko/mission-3D" target="_blank" rel="noopener">Ouvrir</a></div>
+
+      <ol class="steps">
+        <li><input type="checkbox" id="s-code-1"><label for="s-code-1" class="step-body"><h3>Accepte l'invitation au dépôt</h3><p>Tu as reçu un e-mail de GitHub « Jilasko invited you to collaborate on Jilasko/mission-3D ». Clique sur <span class="ui green">Accept invitation</span>. Pas d'e-mail ? Ouvre <a href="https://github.com/Jilasko/mission-3D/invitations" target="_blank" rel="noopener">github.com/Jilasko/mission-3D/invitations</a> en étant connecté. Tant que tu n'as pas accepté, tu ne vois pas le dépôt.</p></label></li>
+        <li><input type="checkbox" id="s-code-2"><label for="s-code-2" class="step-body"><h3>Installe GitHub Desktop</h3><p>C'est le logiciel officiel de GitHub, avec des boutons au lieu de commandes. Télécharge-le sur <a href="https://desktop.github.com" target="_blank" rel="noopener">desktop.github.com</a>, installe-le puis connecte-toi avec ton compte GitHub.</p></label></li>
+        <li><input type="checkbox" id="s-code-3"><label for="s-code-3" class="step-body"><h3>Récupère le dépôt sur ton PC (une seule fois)</h3><p>Dans GitHub Desktop : <span class="ui">File</span> → <span class="ui">Clone repository</span>. Choisis <code>Jilasko/mission-3D</code> dans la liste, ou colle l'adresse du dépôt dans l'onglet <span class="ui">URL</span>. Choisis où le ranger, puis <span class="ui">Clone</span>.</p></label></li>
+        <li><input type="checkbox" id="s-code-4"><label for="s-code-4" class="step-body"><h3>Avant de coder : Pull</h3><p>Clique sur <span class="ui">Fetch origin</span> en haut. S'il devient <span class="ui">Pull origin</span>, clique dessus : tu récupères ce que les autres ont envoyé. À faire <strong>à chaque fois</strong> avant de commencer.</p></label></li>
+        <li><input type="checkbox" id="s-code-5"><label for="s-code-5" class="step-body"><h3>Code normalement</h3><p>Ouvre le dossier dans ton éditeur (Visual Studio, VS Code…) et travaille comme d'habitude. GitHub Desktop liste tout seul les fichiers modifiés à gauche.</p></label></li>
+        <li><input type="checkbox" id="s-code-6"><label for="s-code-6" class="step-body"><h3>Enregistre : Commit</h3><p>En bas à gauche, écris un message court qui dit ce que tu as fait, par exemple <code>Ajout du formulaire d'ajout de rapport</code>. Clique sur <span class="ui green">Commit to main</span>.</p></label></li>
+        <li><input type="checkbox" id="s-code-7"><label for="s-code-7" class="step-body"><h3>Envoie : Push</h3><p>Clique sur <span class="ui">Push origin</span> en haut. Ton code est maintenant sur GitHub et les autres le récupèrent avec leur Pull.</p></label></li>
+      </ol>
+
+      <div class="note tip"><strong>Pas de logiciel sous la main ?</strong> Sur la page du dépôt, <span class="ui">Add file</span> → <span class="ui">Upload files</span> permet de déposer des fichiers directement depuis le navigateur. Pratique pour un document ou une image, pas pour travailler tous les jours sur le code.</div>
+
+      <details><summary>Pour aller plus loin : les mêmes étapes en ligne de commande</summary>
+<pre>git clone https://github.com/Jilasko/mission-3D.git   # une seule fois
+git pull                         # avant de coder
+git add .                        # préparer les fichiers modifiés
+git commit -m "Ajout du formulaire d'ajout de rapport"
+git push                         # envoyer sur GitHub</pre>
+      </details>
+
+      <details><summary>Pour aller plus loin : travailler chacun sur sa branche</summary>
+        <p>Une branche est une copie du code où tu travailles sans gêner les autres. Dans GitHub Desktop : <span class="ui">Current branch</span> → <span class="ui">New branch</span>, nomme-la par exemple <code>youcef-ajout-rapport</code>. Tu fais tes commits et tes push dessus. Quand ta partie marche, clique sur <span class="ui">Create Pull Request</span> : les autres relisent, puis on fusionne dans <code>main</code>.</p>
+      </details>
+    </section>
+
+    <section id="regles">
+      <h2>5. Les règles d'or</h2>
+      <p class="lead">Avec elles, vous évitez 90 % des problèmes.</p>
+      <div class="rules">
+        <div class="rule"><h3>Toujours Pull avant de coder</h3><p>Sinon tu travailles sur une vieille version et tes modifications entrent en conflit avec celles des autres.</p></div>
+        <div class="rule"><h3>Petits commits, messages clairs</h3><p>Un commit par chose terminée. « modif » ne dit rien ; « Contrôle de la date du rapport » dit tout.</p></div>
+        <div class="rule"><h3>Pas deux personnes sur le même fichier</h3><p>Répartissez-vous les fichiers (un formulaire chacun). Si vous devez toucher le même, prévenez-vous avant.</p></div>
+        <div class="rule"><h3>Jamais de mot de passe dans le dépôt</h3><p>La chaîne de connexion à la base contient un identifiant et un mot de passe. Mettez-la dans un fichier de configuration listé dans <code>.gitignore</code>.</p></div>
+        <div class="rule"><h3>Le Kanban suit le code</h3><p>Tu commences : carte en In Progress. Tu as pushé et testé : carte en Done.</p></div>
+        <div class="rule"><h3>Bloqué ? Demande</h3><p>Fais une capture du message d'erreur et envoie-la au groupe. Ne supprime jamais un dossier pour « repartir de zéro ».</p></div>
+      </div>
+    </section>
+
+    <section id="mots">
+      <h2>Petit lexique</h2>
+      <dl class="glossary">
+        <dt>Repository (dépôt)</dt><dd>Le dossier du projet sur GitHub, avec tout son historique.</dd>
+        <dt>Clone</dt><dd>Copier le dépôt sur ton ordinateur, une seule fois.</dd>
+        <dt>Pull</dt><dd>Récupérer sur ton PC ce que les autres ont envoyé.</dd>
+        <dt>Commit</dt><dd>Enregistrer une étape de ton travail avec un message.</dd>
+        <dt>Push</dt><dd>Envoyer tes commits sur GitHub.</dd>
+        <dt>Branch (branche)</dt><dd>Une copie parallèle du code pour travailler sans gêner les autres.</dd>
+        <dt>Pull Request</dt><dd>Demander à fusionner ta branche dans le code principal.</dd>
+        <dt>Conflit</dt><dd>Deux personnes ont modifié les mêmes lignes : GitHub te demande laquelle garder.</dd>
+        <dt>Draft</dt><dd>Une carte du Kanban qui n'est liée à aucun dépôt.</dd>
+      </dl>
+    </section>
+
+    <footer>
+      Projet GSB Appli-CR · Mission 3 version D · Kanban : <a href="https://github.com/users/Jilasko/projects/4" target="_blank" rel="noopener">mission 3-D</a>
+      <div><button class="reset" id="reset" type="button">Décocher toutes mes étapes</button></div>
+    </footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  var KEY = 'tuto-gh-mission3d';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('ol.steps input[type=checkbox]'));
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function render() {
+    var done = 0;
+    boxes.forEach(function (b) {
+      b.checked = !!state[b.id];
+      b.closest('li').classList.toggle('done', b.checked);
+      if (b.checked) done++;
+    });
+    document.getElementById('bar').style.width = (boxes.length ? done / boxes.length * 100 : 0) + '%';
+    document.getElementById('barLabel').textContent = done + ' / ' + boxes.length + ' étapes faites';
+    document.querySelectorAll('[data-count]').forEach(function (el) {
+      var sec = document.getElementById(el.getAttribute('data-count'));
+      var list = sec.querySelectorAll('ol.steps input[type=checkbox]');
+      var n = 0; list.forEach(function (b) { if (b.checked) n++; });
+      el.textContent = n + '/' + list.length;
+    });
+  }
+  boxes.forEach(function (b) {
+    b.addEventListener('change', function () { state[b.id] = b.checked; save(); render(); });
+  });
+  document.getElementById('reset').addEventListener('click', function () { state = {}; save(); render(); });
+
+  document.querySelectorAll('button.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.getElementById(btn.getAttribute('data-copy'));
+      var text = el.textContent;
+      var label = btn.textContent;
+      function ok() { btn.textContent = 'Copié'; setTimeout(function () { btn.textContent = label; }, 1500); }
+      function fallback() {
+        var r = document.createRange(); r.selectNodeContents(el);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent = 'Sélectionné, fais Ctrl+C'; setTimeout(function () { btn.textContent = label; }, 2500);
+      }
+      try { navigator.clipboard.writeText(text).then(ok, fallback); } catch (e) { fallback(); }
+    });
+  });
+  render();
+})();
+</script>
+</body>
+</html>
